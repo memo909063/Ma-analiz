@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maç Analiz & Tahmin Merkezi</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 18px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; }
+    .teams { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .note { font-size: 0.88rem; color: #94a3b8; margin-bottom: 12px; }
+    .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active { background: #2563eb; border-color: #60a5fa; }
+    .status { margin-top: 8px; font-size: 0.82rem; color: #38bdf8; }
+    .footer { margin-top: 20px; font-size: 0.8rem; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Maç Analiz &amp; Tahmin Merkezi</h1>
+    <div class="sub">Haftalık istatistik notları ve ücretsiz deneme tahminleri</div>
+    <div id="matches"></div>
+    <div class="footer">Bilgi ve eğlence amaçlıdır; bahis aracılığı veya finansal tavsiye değildir.</div>
+  </div>
+
+  <script>
+    const matches = [
+      { id: "m1", league: "Süper Lig", time: "20:00", home: "Takım A", away: "Takım B", note: "Ev sahibi son 5 maçta 3 galibiyet, xG ortalaması yüksek." },
+      { id: "m2", league: "La Liga", time: "22:15", home: "Takım C", away: "Takım D", note: "Deplasman ekibi kontra ataklarda etkili, savunma eksikleri var." }
+    ];
+
+    const saved = JSON.parse(localStorage.getItem("picks_v1") || "{}");
+    const container = document.getElementById("matches");
+
+    function render() {
+      container.innerHTML = "";
+      matches.forEach(m => {
+        const current = saved[m.id] || "";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="meta"><span>${m.league}</span><span>Saat: ${m.time}</span></div>
+          <div class="teams">${m.home} vs ${m.away}</div>
+          <div class="note">${m.note}</div>
+          <div class="picks">
+            ${["1", "X", "2"].map(p =>
+              `<button class="${current === p ? "active" : ""}" onclick="pick('${m.id}','${p}')">${p}</button>`
+            ).join("")}
+          </div>
+          <div class="status">${current ? "Seçimin (tarayıcıda): " + current : "Henüz seçim yapılmadı"}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.pick = function(id, value) {
+      saved[id] = value;
+      localStorage.setItem("picks_v1", JSON.stringify(saved));
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
